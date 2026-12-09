@@ -16,14 +16,17 @@ a1a <-
   mutate(plot = as.character(plot)) |>
   left_join(sexy1_plotkey)
 
-#--don't have sexy2_fallbio yet...
+a1b <-
+  sexy2_fallbio |>
+  filter(grepl("N", plot)) |>
+  left_join(sexy1_plotkey)
 
 
 # 2. only keep perennial that had herbicide and no cc-------------------------
 
 a2 <-
   a1a |>
-  #bind_rows(a1b) |>
+  bind_rows(a1b) |>
   filter(trt_name %in% c("p")) |>
   filter(biomass_cat == "rye re")
 
@@ -32,7 +35,7 @@ a2 <-
 
 a3 <-
   a2 |>
-  left_join(sexy1_trtkey |> select(trt_name, crop_name)) |>
+  left_join(sexy1_trtkey |> select(trt_name, crop_name), relationship = "many-to-many") |>
   group_by(field_id, sea_name, crop_name, data_type, sampledate_ymd2) |>
   summarise(across(c(value), list(mean = ~ mean(.x, na.rm = TRUE),
                                                                   sd   = ~ sd(.x, na.rm = TRUE)))) |>
